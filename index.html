@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Airline Delay & Cancellation Policies</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; }
+  .page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .header { padding: 1.5rem 0 1rem; }
+  .header h1 { font-size: 28px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .header p { font-size: 15px; color: #666; }
+  .controls { display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .controls input { flex: 1; min-width: 200px; padding: 9px 14px; font-size: 14px; border-radius: 8px; border: 1px solid #ddd; background: #fff; color: #1a1a1a; outline: none; }
+  .controls input:focus { border-color: #999; }
+  .filter-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn { padding: 8px 16px; font-size: 13px; border-radius: 8px; border: 1px solid #ddd; background: #fff; color: #666; cursor: pointer; transition: all 0.15s; }
+  .filter-btn:hover { background: #f0f0ee; }
+  .filter-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; font-weight: 500; }
+  .region-section { margin-bottom: 2.5rem; }
+  .region-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: #999; margin-bottom: 1rem; padding-bottom: 8px; border-bottom: 1px solid #e5e5e3; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid #e5e5e3; border-radius: 12px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 12px; }
+  .card-header { display: flex; align-items: center; gap: 10px; }
+  .airline-icon { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .card-title { font-size: 15px; font-weight: 600; color: #1a1a1a; }
+  .card-subtitle { font-size: 12px; color: #999; margin-top: 1px; }
+  .section-label { font-size: 11px; font-weight: 600; color: #aaa; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  .policy-text { font-size: 13px; color: #555; line-height: 1.55; }
+  .tips { display: flex; flex-direction: column; gap: 5px; }
+  .tip { font-size: 12.5px; color: #555; padding-left: 13px; position: relative; line-height: 1.45; }
+  .tip::before { content: ''; position: absolute; left: 3px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: #ccc; }
+  .card-footer { margin-top: auto; padding-top: 10px; border-top: 1px solid #f0f0ee; }
+  .policy-link { font-size: 12.5px; color: #2563eb; text-decoration: none; }
+  .policy-link:hover { text-decoration: underline; }
+  .no-results { text-align: center; padding: 3rem; color: #999; font-size: 14px; }
+  .footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #e5e5e3; font-size: 12px; color: #aaa; text-align: center; }
+  @media (max-width: 600px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Airline delay &amp; cancellation policies</h1>
+    <p>Major US, European, and Asian carriers — policies, passenger rights, and official links.</p>
+  </div>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="Search airlines or keywords..." oninput="filterCards()" />
+    <div class="filter-btns">
+      <button class="filter-btn active" onclick="setRegion('all', this)">All regions</button>
+      <button class="filter-btn" onclick="setRegion('us', this)">United States</button>
+      <button class="filter-btn" onclick="setRegion('europe', this)">Europe</button>
+      <button class="filter-btn" onclick="setRegion('asia', this)">Asia</button>
+    </div>
+  </div>
+
+  <div id="content"></div>
+
+  <div class="footer">Last reviewed April 2026. Always verify directly with your airline before travel. Policies change frequently.</div>
+
+</div>
+
+<script>
+const airlines = {
+  us: [
+    { name: "Delta Air Lines", abbr: "DL", color: "#B5D4F4", textColor: "#0C447C",
+      policy: "Delays over 3h or cancellations: full refund or free rebooking on next available flight. Provides meal vouchers for 3h+ delays and hotel for overnight delays caused by Delta.",
+      tips: ["Request a cash refund — not just a credit — for cancellations", "Meals and hotel vouchers apply for controllable delays only", "Check the Delta app for faster rebooking during irregular operations"],
+      link: "https://www.delta.com/us/en/traveling-with-us/travel-disruptions/overview", linkText: "Delta disruption policy" },
+    { name: "United Airlines", abbr: "UA", color: "#B5D4F4", textColor: "#0C447C",
+      policy: "Cancellations and significant delays: refund or rebooking. United's Customer Commitment covers meals, hotels, and transportation for controllable delays and cancellations.",
+      tips: ["Significant delay = 3+ hours domestic, 6+ hours international", "United credits offered first — ask for a full refund to original payment", "Travel bank credits expire; push for original payment method refund"],
+      link: "https://www.united.com/ual/en/us/fly/travel/delays-cancellations.html", linkText: "United delays & cancellations" },
+    { name: "American Airlines", abbr: "AA", color: "#B5D4F4", textColor: "#0C447C",
+      policy: "Cancellations or major delays: rebooking at no charge or full refund. Meal vouchers for 3h+ delays, hotel for overnight delays within AA's control.",
+      tips: ["DOT requires cash refunds for cancellations — insist if offered only credits", "Same-day flight change fee waived during irregular operations", "Call the Admirals Club desk — often shorter wait than the main line"],
+      link: "https://www.aa.com/i18n/travel-info/experience/delays-and-cancellations.jsp", linkText: "AA customer service plan" },
+    { name: "Southwest Airlines", abbr: "WN", color: "#FAEEDA", textColor: "#633806",
+      policy: "All fares fully refundable and changeable with no fees. Cancellations: full refund or travel credit. No assigned seating rebooking complications.",
+      tips: ["No change or cancellation fees on any fare — a key differentiator", "Travel funds (credits) valid 12 months from original purchase date", "Check Wanna Get Away fares — still fully refundable"],
+      link: "https://www.southwest.com/air/flight-protection/index.html", linkText: "Southwest flight protection" },
+    { name: "Alaska Airlines", abbr: "AS", color: "#E1F5EE", textColor: "#085041",
+      policy: "Cancellations and significant delays: rebooking or full refund. Meal vouchers for 3h+ delays, hotel and transport for overnight delays within Alaska's control.",
+      tips: ["Generous same-day standby policy during disruptions", "Mileage Plan miles never expire — useful for rebooking later", "Call Guest Care for hotel vouchers if gate agent won't issue them"],
+      link: "https://www.alaskaair.com/content/about-us/legal/contract-of-carriage/flight-delays-cancellations", linkText: "Alaska COC — delays" },
+    { name: "JetBlue", abbr: "B6", color: "#E1F5EE", textColor: "#085041",
+      policy: "JetBlue Customer Bill of Rights: compensation credits for delays within JetBlue's control. Cancellations: full refund or rebooking. Hotel and meals for overnight delays.",
+      tips: ["One of few US airlines with a formal compensation schedule", "3h controllable delay = $50 credit; 5h = $100; overnight = $200", "Credits issued automatically to your TrueBlue account"],
+      link: "https://www.jetblue.com/magnoliapublic/dam/ui-assets/p/jetBlue_customer_bill_of_rights.pdf", linkText: "JetBlue customer bill of rights" },
+  ],
+  europe: [
+    { name: "British Airways", abbr: "BA", color: "#FAECE7", textColor: "#712B13",
+      policy: "Covered by EU261/UK261: delays 3h+ or cancellations entitle passengers to €/£250–600 compensation depending on distance. Full refund or re-routing always available.",
+      tips: ["EU261 applies even on non-EU carriers departing EU airports", "Compensation can be claimed up to 6 years after the flight (UK)", "Extraordinary circumstances like weather are exempt from cash compensation"],
+      link: "https://www.britishairways.com/en-gb/information/legal/flight-delay-compensation", linkText: "BA delay compensation" },
+    { name: "Lufthansa", abbr: "LH", color: "#FAEEDA", textColor: "#633806",
+      policy: "EU261 applies. Compensation €250–600 for 3h+ delays or cancellations. Offers free rebooking, refund, and care (meals, hotel) during long waits.",
+      tips: ["File claims directly on Lufthansa's website — usually processed quickly", "Rebooking on Star Alliance partner flights often available", "Keep all receipts for food and transport to claim under care entitlement"],
+      link: "https://www.lufthansa.com/de/en/flight-delays-and-cancellations", linkText: "Lufthansa delay & cancellation" },
+    { name: "Air France", abbr: "AF", color: "#FAECE7", textColor: "#712B13",
+      policy: "EU261 regulation fully applies. Compensation up to €600 for delays 3h+ or cancellations. Right to care includes meals, accommodation, and transport.",
+      tips: ["Claim via Air France's online form or EU enforcement bodies", "Connecting flights: compensation based on final destination delay", "SkyTeam partners used for rebooking — request a competitor if faster"],
+      link: "https://www.airfrance.com/en/information/services-information/passenger-rights", linkText: "Air France passenger rights" },
+    { name: "Ryanair", abbr: "FR", color: "#EAF3DE", textColor: "#27500A",
+      policy: "EU261 compliant but known for challenging claims. Compensation €250–400 for eligible delays and cancellations. Refund or re-routing offered.",
+      tips: ["Submit claims in writing — verbal requests are rarely honoured", "Use national enforcement bodies (CAA in UK) if Ryanair rejects your claim", "Third-party claim services take ~25% fee — a direct claim is better"],
+      link: "https://www.ryanair.com/gb/en/useful-info/help-centre/faq-overview/faq?id=regulations261", linkText: "Ryanair EU261 FAQ" },
+    { name: "KLM", abbr: "KL", color: "#E6F1FB", textColor: "#0C447C",
+      policy: "EU261 fully applies. Compensation €250–600 for qualifying delays and cancellations. KLM provides meal vouchers, hotel, and rebooking options.",
+      tips: ["Flying Blue miles can be used for rebooking without fees", "KLM typically processes online compensation claims within 2–4 weeks", "Departing non-EU airports: EU261 only applies if KLM operated the flight"],
+      link: "https://www.klm.com/information/legal/eu-regulation-compensation", linkText: "KLM EU compensation info" },
+    { name: "easyJet", abbr: "U2", color: "#FAEEDA", textColor: "#633806",
+      policy: "EU261/UK261 compliant. Compensation for 3h+ delays or cancellations unless extraordinary circumstances apply. Provides meals, accommodation, and rebooking.",
+      tips: ["Submit disruption expenses online for meal and hotel reimbursement", "easyJet has a dedicated disruption portal — faster than calling", "UK flights: claim under UK261 post-Brexit — same rules as EU261 apply"],
+      link: "https://www.easyjet.com/en/help/boarding-and-flying/my-flight-was-delayed-cancelled-or-diverted", linkText: "easyJet disruption info" },
+  ],
+  asia: [
+    { name: "Singapore Airlines", abbr: "SQ", color: "#E1F5EE", textColor: "#085041",
+      policy: "Generous rebooking and refund policies. For significant delays or cancellations, provides meals, accommodation, and ground transport. No fixed statutory compensation outside EU routes.",
+      tips: ["KrisFlyer miles redeposited at no cost for cancellations", "Excellent reputation for proactive passenger care during disruptions", "For EU-departing flights, EU261 compensation still applies"],
+      link: "https://www.singaporeair.com/en_UK/sg/travel-info/before-you-fly/rebooking-and-refunds/", linkText: "SIA rebooking & refunds" },
+    { name: "Japan Airlines", abbr: "JL", color: "#FCEBEB", textColor: "#791F1F",
+      policy: "Cancellations or major delays: free rebooking or full refund. Provides meals and accommodation for delays within JAL's control. Strong customer service standards throughout.",
+      tips: ["JAL consistently rated top for handling disruptions in Asia", "Mileage Bank miles redeposited free of charge for cancellations", "EU261 applies on JAL flights departing from EU airports"],
+      link: "https://www.jal.co.jp/en/info/detail/flight-information/", linkText: "JAL flight information" },
+    { name: "ANA", abbr: "NH", color: "#E6F1FB", textColor: "#0C447C",
+      policy: "Delays and cancellations: full refund or free rebooking. ANA provides meals during long waits and hotel accommodation for overnight delays within their control.",
+      tips: ["ANA Mileage Club miles reinstated free for involuntary cancellations", "Request lounge access during long delays at major hub airports", "EU261 applies for ANA flights departing EU destinations"],
+      link: "https://www.ana.co.jp/en/jp/serviceinfo/", linkText: "ANA service information" },
+    { name: "Cathay Pacific", abbr: "CX", color: "#EEEDFE", textColor: "#3C3489",
+      policy: "Cancellations and significant delays: rebooking or full refund. Meal vouchers and accommodation provided for delays in Cathay's control. Asia Miles redeposited for cancellations.",
+      tips: ["Cathay's app provides real-time flight status and rebooking tools", "Marco Polo Club members get priority rebooking assistance", "EU261 applies on Cathay flights departing EU airports"],
+      link: "https://www.cathaypacific.com/cx/en_US/travel-information/travel-preparation/flight-disruption.html", linkText: "Cathay flight disruption" },
+    { name: "Korean Air", abbr: "KE", color: "#FBEAF0", textColor: "#72243E",
+      policy: "Cancellations or significant delays: refund or free rebooking. Care includes meals and hotel for overnight delays. SkyTeam partners used for alternative routing.",
+      tips: ["SKYPASS miles reinstated for involuntary cancellations", "EU261 applies for EU-origin flights operated by Korean Air", "Document all expenses during delays for reimbursement claims"],
+      link: "https://www.koreanair.com/us/en/plan-your-trip/announcements/passenger-rights", linkText: "Korean Air passenger rights" },
+    { name: "AirAsia", abbr: "AK", color: "#FAEEDA", textColor: "#633806",
+      policy: "Low-cost carrier with more limited obligations. Refund or credit for cancellations. Rebooking available on next available AirAsia flight. Meals provided for 2h+ delays.",
+      tips: ["No EU261-level statutory protection on most routes", "BIG Loyalty points refunded for cancellations on eligible fares", "Travel insurance strongly recommended given limited default coverage"],
+      link: "https://www.airasia.com/en/gb/about-airasia/passenger-rights.page", linkText: "AirAsia passenger rights" },
+  ]
+};
+
+const regionNames = { us: "United States", europe: "Europe", asia: "Asia" };
+let activeRegion = "all";
+
+function setRegion(region, btn) {
+  activeRegion = region;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  filterCards();
+}
+
+function filterCards() {
+  const query = document.getElementById("search").value.toLowerCase();
+  const content = document.getElementById("content");
+  content.innerHTML = "";
+  let anyVisible = false;
+
+  const regions = activeRegion === "all" ? ["us", "europe", "asia"] : [activeRegion];
+
+  regions.forEach(region => {
+    const filtered = airlines[region].filter(a =>
+      a.name.toLowerCase().includes(query) ||
+      a.policy.toLowerCase().includes(query) ||
+      a.tips.some(t => t.toLowerCase().includes(query))
+    );
+    if (!filtered.length) return;
+    anyVisible = true;
+
+    const section = document.createElement("div");
+    section.className = "region-section";
+    section.innerHTML = `<div class="region-title">${regionNames[region]}</div><div class="cards-grid" id="grid-${region}"></div>`;
+    content.appendChild(section);
+
+    const grid = section.querySelector(`#grid-${region}`);
+    filtered.forEach(a => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="airline-icon" style="background:${a.color};color:${a.textColor}">${a.abbr}</div>
+          <div>
+            <div class="card-title">${a.name}</div>
+            <div class="card-subtitle">${regionNames[region]}</div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Policy summary</div>
+          <p class="policy-text">${a.policy}</p>
+        </div>
+        <div>
+          <div class="section-label">Passenger tips</div>
+          <div class="tips">${a.tips.map(t => `<div class="tip">${t}</div>`).join("")}</div>
+        </div>
+        <div class="card-footer">
+          <a class="policy-link" href="${a.link}" target="_blank">${a.linkText} &rarr;</a>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  });
+
+  if (!anyVisible) {
+    content.innerHTML = `<div class="no-results">No airlines matched your search.</div>`;
+  }
+}
+
+filterCards();
+</script>
+</body>
+</html>
